@@ -48,7 +48,7 @@ function renderRev(){renderChips();
   $('#rmain').innerHTML=`<div class="mod"><h2 class="dsp">${m.title}</h2><p class="sub">${m.warn?'<span class="tag warn">sem slides no projeto</span>':''}${m.sub}</p>`+m.blocks.map(b=>`<div class="blk"><h3>${b.h}</h3>${b.html}</div>`).join('')+`</div>`;return}
  const L=rList();if(rIdx>=L.length)rIdx=0;const i=L[rIdx],c=CARDS[i];
  if(!S.cards[i]){S.cards[i]=1;save()}
- const warn=(c.a==='a4'||c.a==='a7')?' · slides não estão no projeto':'';
+ const warn=(c.a==='a4')?' · slides não estão no projeto':'';
  $('#rmain').innerHTML=`<div class="rgrid"><div class="clist">${L.map((j,n)=>`<button data-n="${n}" class="${n===rIdx?'on':''} ${S.cards[j]===2?'ok':S.cards[j]?'seen':''}">${CARDS[j].t}</button>`).join('')}</div>
  <article class="slide"><div class="pbar"><i style="width:${100*(rIdx+1)/L.length}%"></i></div>
  <div class="shead"><span>${LABEL[c.a]} · ${TEMAS[c.tm]}${warn}</span><span>${rIdx+1} de ${L.length}</span></div>
