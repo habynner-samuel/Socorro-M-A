@@ -18,20 +18,78 @@ function route(){const h=(location.hash||'#inicio').slice(1);const v=VIEWS.inclu
 addEventListener('hashchange',route);
 
 /* HOME */
-function countdown(){const t=new Date(2026,11,11,10,0,0)-new Date();const el=$('#cd');if(!el)return;
- if(t<=0){el.textContent='é hoje';return}const d=Math.floor(t/864e5),h=Math.floor(t%864e5/36e5);el.textContent=d+'d '+h+'h'}
+/* CRONOGRAMA PERSONALIZADO */
+const WD=['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'];
+const planCfg=()=>S.plan||{date:'2026-12-11',time:'10:00',min:120,days:[1,1,1,1,1,1,1]};
+const examAt=()=>{const c=planCfg(),[y,m,d]=c.date.split('-').map(Number),[h,mi]=(c.time||'10:00').split(':').map(Number);return new Date(y,m-1,d,h,mi)};
+function countdown(){const t=examAt()-new Date();const el=$('#cd');if(!el)return;
+ if(t<=0){el.textContent=t>-6*36e5?'é hoje':'já foi';return}const d=Math.floor(t/864e5),h=Math.floor(t%864e5/36e5);el.textContent=d+'d '+h+'h'}
+function planTasks(min,tight){const n=a=>CARDS.filter(c=>c.a===a).length,T=[],add=(id,t,m,p,go)=>T.push({id,t,m,p,go});
+ add('diag','Quiz no modo prova, para saber onde você está',20,2,'quiz');
+ [['a1','Aula 1 · Quem faz M&A','partes'],['a2','Aula 2 · O Estado no deal','civil'],['a3','Aula 3 · Estruturas societárias','estrutura'],['a4','Aula 4 · Ondas e agency cost',null],
+  ['a5','Aula 5 · Earn-out e preço','preco'],['a6','Aula 6 · O contrato','processo'],['a7','Aula 7 · Cláusulas e valuation','contrato']].forEach(([a,t,d])=>{
+  add('rev-'+a,`Revisão da ${t} (${n(a)} cards)`,Math.max(tight?10:15,n(a)*(tight?2:3)),1,'rev:'+a);
+  if(d)add('fc-'+d,'Flashcards: '+FDECKS[d][0],15,2,'flash:'+d);
+  if(a==='a3')add('g-mem','Jogo: Memória e Forca dos termos',15,3,'jogo:mem');
+  if(a==='a6')add('g-seq','Jogo: Linha do tempo das 19 fases',10,3,'jogo:seq');
+  if(a==='a7'){add('g-sw','Jogo: Lado certo (É MAE ou não é? e sandbagging)',10,2,'jogo:swipe');add('g-ind','Jogo: Quanto o sell side paga?',15,2,'jogo:indeniza');add('g-sh','Jogo: Shoot-out',10,3,'jogo:shoot')}});
+ add('fc-estado','Flashcards: Estado e regulação',10,3,'flash:estado');
+ add('sv','Caso Serra Verde, a página inteira',tight?20:30,1,'serra');add('sim-3','Simulado: Serra Verde, recomendação ao comitê',40,2,'sim:3');
+ if(tight)add('p25r','Prova de 2025: tente responder de cabeça e leia as respostas-modelo',45,1,'sim:0');
+ else if(min>=180)add('p25','Prova de 2025 inteira, 3 horas sem consulta (as três questões)',180,1,'sim:0');
+ else[0,1,2].forEach(i=>add('p25-'+i,'Prova de 2025, '+(i+1)+'ª questão, 1 hora sem consulta',60,1,'sim:'+i));
+ [6,7,10,5,8,9,11,4,12].forEach((i,k)=>add('sim-'+i,'Simulado: '+SIMS[i].t,40,k<3?2:3,'sim:'+i));
+ add('g-mil','Show do Milhão do M&A, para aquecer',15,3,'jogo:milhao');
+ add('erros','Seus erros e flashcards: só os que errei',30,1,'erros');
+ return T}
+function buildPlan(){const c=planCfg(),ex=examAt(),now=new Date(),days=[];
+ const d0=new Date(now.getFullYear(),now.getMonth(),now.getDate());
+ for(let d=new Date(d0);d<new Date(ex.getFullYear(),ex.getMonth(),ex.getDate());d.setDate(d.getDate()+1))if(c.days[d.getDay()])days.push({d:new Date(d),left:c.min,t:[]});
+ const cap=days.length*c.min;let T=planTasks(c.min);const ess=T.filter(x=>x.p===1).reduce((a,x)=>a+x.m,0),tight=ess>cap*1.25;if(tight)T=planTasks(c.min,true);const dropped=[];
+ for(const p of [3,2]){let tot=T.reduce((a,x)=>a+x.m,0);if(tot<=cap)break;for(let i=T.length-1;i>=0&&tot>cap;i--)if(T[i].p===p){tot-=T[i].m;dropped.push(T[i]);T.splice(i,1)}}
+ if(!days.length)return{days,dropped:T.concat(dropped),ex};
+ const tot=T.reduce((a,x)=>a+x.m,0),bud=Math.max(c.min,Math.ceil(tot/days.length/15)*15);days.forEach(d=>d.left=bud);
+ const last=T.pop();let k=0;
+ for(const x of T){while(k<days.length-1&&days[k].t.length&&days[k].left<x.m*.6)k++;days[k].t.push(x);days[k].left-=x.m}
+ days[days.length-1].t.push(last);return{days,dropped,ex,bud,tight}}
+const fmtD=d=>{const t=new Date(),a=new Date(t.getFullYear(),t.getMonth(),t.getDate()),diff=Math.round((d-a)/864e5);
+ return diff===0?'Hoje':diff===1?'Amanhã':WD[d.getDay()]+' '+String(d.getDate()).padStart(2,'0')+'/'+String(d.getMonth()+1).padStart(2,'0')};
+const hm=m=>m>=60?(Math.floor(m/60)+'h'+(m%60?String(m%60).padStart(2,'0'):'')):m+' min';
+function planForm(){const c=planCfg();
+ return `<div class="pform"><label>Dia da prova<input type="date" id="pdate" value="${c.date}"></label><label>Horário<input type="time" id="ptime" value="${c.time}"></label>
+ <label>Tempo por dia<select id="pmin">${[30,60,90,120,180,240,300].map(m=>`<option value="${m}" ${m===c.min?'selected':''}>${hm(m)}</option>`).join('')}</select></label>
+ <div class="pdays"><span>Dias que dá para estudar</span><div>${WD.map((w,i)=>`<button type="button" data-wd="${i}" class="${c.days[i]?'on':''}">${w}</button>`).join('')}</div></div>
+ <button class="btn" id="psave">${S.plan?'Refazer o cronograma':'Montar meu cronograma'}</button></div>`}
+let planEdit=false;
+function renderPlan(){const c=planCfg(),P=buildPlan();
+ const head=`<p class="lead" style="margin-bottom:10px">${S.plan?`Prova ${WD[P.ex.getDay()].toLowerCase()}, ${String(P.ex.getDate()).padStart(2,'0')}/${String(P.ex.getMonth()+1).padStart(2,'0')} às ${c.time.replace(':00','h')}. ${hm(c.min)} por dia. <button class="linkbtn" id="pedit">Ajustar</button>`:'Diga quando é a sua prova e quanto tempo você tem. O cronograma começa hoje e fica salvo só no seu navegador.'}</p>`;
+ if(!S.plan||planEdit)return $('#plan').innerHTML=head+planForm();
+ if(!P.days.length)return $('#plan').innerHTML=head+`<p class="note">Não sobrou nenhum dia de estudo antes da prova. Use a página Seus erros e os flashcards que você errou.</p>`;
+ $('#plan').innerHTML=head+P.days.map(d=>`<div class="day"><div class="when">${fmtD(d.d)}<small>${hm(d.t.reduce((a,x)=>a+x.m,0))}</small></div><div>${d.t.map(x=>`<div class="task ${S.tasks[x.id]?'done':''}"><label><input type="checkbox" data-k="${x.id}" ${S.tasks[x.id]?'checked':''}><span>${x.t}</span></label><button class="go" data-go="${x.go}">Ir →</button></div>`).join('')}</div></div>`).join('')
+  +`<div class="day"><div class="when">${fmtD(new Date(P.ex.getFullYear(),P.ex.getMonth(),P.ex.getDate()))}<small>prova</small></div><div><p class="tiny" style="margin:6px 0">Nada de conteúdo novo. Releia as frases dos slides e durma bem na véspera.</p></div></div>`
+  +(P.bud>c.min||P.tight?`<p class="note">${P.tight?'Pouco tempo até a prova, então o plano está no modo intensivo: revisão mais rápida e a prova de 2025 lida com as respostas-modelo. ':''}${P.bud>c.min?`Para caber o essencial, os dias ficaram com cerca de ${hm(P.bud)} em vez de ${hm(c.min)}.`:''}</p>`:'')
+  +(P.dropped.length?`<details class="note drop"><summary>Ficaram de fora ${P.dropped.length} itens extras (jogos, flashcards e simulados). Aumente o tempo por dia para incluí-los.</summary><p>${P.dropped.map(x=>x.t).join('; ')}.</p></details>`:'')}
+$('#plan').addEventListener('click',e=>{
+ const w=e.target.closest('[data-wd]');if(w){w.classList.toggle('on');return}
+ if(e.target.closest('#pedit')){planEdit=true;return renderPlan()}
+ if(e.target.closest('#psave')){const days=[...document.querySelectorAll('[data-wd]')].map(b=>b.classList.contains('on')?1:0);
+  const date=$('#pdate').value,time=$('#ptime').value||'10:00';if(!date)return;
+  S.plan={date,time,min:+$('#pmin').value,days:days.some(Boolean)?days:[1,1,1,1,1,1,1]};save();planEdit=false;countdown();return renderHome()}
+ const g=e.target.closest('[data-go]');if(!g)return;const[v,arg]=g.dataset.go.split(':');
+ const hash={rev:'revisao',flash:'flash',jogo:'jogos',sim:'simulado',quiz:'quiz',serra:'serra',erros:'erros'}[v];location.hash=hash;
+ setTimeout(()=>{if(v==='rev'){rMode='aula';openSel(arg)}else if(v==='flash')flashStart(arg);else if(v==='jogo'){const x=GAMES.find(q=>q.k===arg);if(x)x.fn()}else if(v==='sim')openSim(+arg)},60)});
+$('#plan').addEventListener('change',e=>{const k=e.target.dataset.k;if(!k)return;S.tasks[k]=e.target.checked;save();renderHome()});
 function renderHome(){
  const fTot=FLASHC.length,fKn=FLASHC.filter(c=>S.fc[c[1]]===2).length;
  const qIds=Object.keys(S.qa),qOk=qIds.filter(k=>S.qa[k]).length;
  const sDone=Object.values(S.sims).filter(x=>x&&x.done).length;
- const tTot=PLAN.reduce((n,d)=>n+d[2].length,0),tDone=Object.values(S.tasks).filter(Boolean).length;
+ const pT=S.plan?buildPlan().days.flatMap(d=>d.t):[],tTot=pT.length,tDone=pT.filter(x=>S.tasks[x.id]).length;
  const cTot=CARDS.length,cDone=Object.keys(S.cards).length;
  const st=[['Cards de revisão vistos',cDone,cTot],['Flashcards dominados',fKn,fTot],['Questões acertadas',qOk,QUIZ.length],['Simulados corrigidos',sDone,SIMS.length],['Tarefas do plano',tDone,tTot]];
  $('#stats').innerHTML=st.map(s=>`<div class="card stat"><b>${s[1]}<span style="font-size:18px;color:var(--mute)">/${s[2]}</span></b>${s[0]}<div class="bar"><i style="width:${Math.round(100*s[1]/Math.max(1,s[2]))}%"></i></div></div>`).join('');
- $('#plan').innerHTML=PLAN.map((d,i)=>`<div class="day"><div class="when">${d[0]}<small>${d[1]}</small></div><div>${d[2].map((t,j)=>{const k=i+'-'+j;return `<label class="task ${S.tasks[k]?'done':''}"><input type="checkbox" data-k="${k}" ${S.tasks[k]?'checked':''}><span>${t}</span></label>`}).join('')}</div></div>`).join('');
+ renderPlan();
  $('#provainfo').innerHTML=PROVA;
 }
-$('#plan').addEventListener('change',e=>{const k=e.target.dataset.k;if(!k)return;S.tasks[k]=e.target.checked;save();renderHome()});
 
 /* REVISÃO */
 S.cards=S.cards||{};
