@@ -129,7 +129,7 @@ function renderRev(){
   ${c.p?`<details class="more pv"><summary>Como cai na prova</summary><div>${c.p}</div></details>`:''}
   ${c.a==='a4'?'<p class="tiny">Slides desta aula não estão no projeto: montado com o rewind da Aula 5 e a lista 4.</p>':''}</div>
   <nav class="rnav"><button class="arrow" id="rprev" ${rIdx===0?'disabled':''} aria-label="Anterior">←</button><span>${L.filter(j=>S.cards[j]).length} de ${L.length} vistos</span><button class="arrow fwd" id="rnext" aria-label="Próximo">→</button></nav>
- </article>`}
+ </article>`;enhanceVis($('#rmain .vis'))}
 function rGo(d){const L=rList();rIdx+=d;if(rIdx>=L.length){rDone=true;rIdx=L.length-1}if(rIdx<0)rIdx=0;renderRev();$('#rmain').scrollIntoView({block:'start'})}
 function openSel(k){rSel=k;rIdx=0;rDone=false;renderRev();$('#rmain').scrollIntoView({block:'start'})}
 $('#rtabs').addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(!b)return;rMode=b.dataset.m;rSel=null;rIdx=0;rDone=false;renderRev()});
