@@ -12,4 +12,6 @@ Para abrir, basta abrir o `index.html` no navegador. O progresso fica salvo no p
 - `data1.js`, `data2.js`: revisão das aulas e caso Serra Verde
 - `data3.js`: flashcards, quiz, simulados, jogos, glossário e plano da semana
 - `data4.js`: revisão em cards (um conceito por tela) e a prova de 2025 com respostas-modelo
+- `flash2.js`: flashcards de conceitos e termos, por baralho, com base legal
+- `media.js`: fotos do Unsplash usadas na revisão, nos flashcards e nos jogos (carregadas direto do images.unsplash.com)
 - `app.js`: lógica do site
