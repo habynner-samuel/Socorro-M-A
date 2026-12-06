@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Deal Wave · M&A</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&display=swap" rel="stylesheet">
+<style>
+/* VOICE: lúdico e enérgico como a Beba Wave, mas sério no conteúdo jurídico
+   IDEA: uma lata de "deal" que você abre e bebe a matéria, aula por aula
+   PICTURE: a lata desenhada em SVG no hero, com selos flutuantes da prova
+   COLOUR and TYPE: verde-oliva, lima e creme; Archivo expandida 900 em caixa alta
+   LAYOUT: painéis grandes arredondados, blobs orgânicos, navegação em pílulas */
+:root{color-scheme:light dark;
+--bg:light-dark(#e9eff7,#0d1420);--paper:light-dark(#fbfdff,#162132);--ink:light-dark(#10203a,#e6eefb);--mute:light-dark(#4f6178,#9fb2cc);
+--olive:light-dark(#1f4e8c,#183f73);--olive2:light-dark(#14366a,#102c57);--lime:#a9dcff;--lime2:light-dark(#d6ecff,#1f3a5c);--line:light-dark(#d9e3ef,#26354b);
+--ok:light-dark(#3f7d2e,#9fd27e);--bad:light-dark(#b4412f,#ff9c86);--glass:light-dark(rgba(255,255,255,.55),rgba(255,255,255,.08))}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:90px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Archivo,system-ui,sans-serif;overflow-x:clip}
+.dsp{font-family:Archivo,Arial,sans-serif;font-stretch:125%;font-weight:900;text-transform:uppercase;line-height:1.02;letter-spacing:-.01em}
+h1,h2,h3{text-wrap:balance;margin:0}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--lime);outline-offset:2px}
+.wrap{max-width:1240px;margin:0 auto;padding:0 max(4vw,14px)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.top .wrap{display:flex;align-items:center;gap:14px;padding-block:10px}
+.logo{font-family:Archivo,Arial,sans-serif;font-weight:900;font-stretch:110%;font-size:26px;color:var(--olive2);letter-spacing:-.03em;text-decoration:none;flex:none}
+:root[data-theme=dark] .logo{color:var(--lime)}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .logo{color:var(--lime)}}
+.logo small{font-size:11px;font-weight:600;letter-spacing:0;color:var(--mute);margin-left:4px}
+.nav{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;flex:1}
+.nav::-webkit-scrollbar{display:none}
+.nav a{flex:none;text-decoration:none;color:var(--ink);font-weight:700;font-size:14px;padding:9px 14px;border-radius:99px;border:1px solid var(--line);background:var(--paper);min-height:40px;display:flex;align-items:center}
+.nav a.on{background:var(--olive2);border-color:var(--olive2);color:#eaf3ff}
+</style>
+<header class="top"><div class="wrap">
+<a class="logo" href="#inicio">deal<small>wave</small></a>
+<nav class="nav" id="nav">
+<a href="#inicio">Início</a><a href="#revisao">Revisão</a><a href="#serra">Serra Verde</a><a href="#flash">Flashcards</a><a href="#quiz">Quiz</a><a href="#simulado">Simulados</a><a href="#jogos">Jogos</a><a href="#erros">Seus erros</a><a href="#glossario">Glossário</a>
+</nav></div></header>
+
+<style>
+.view{display:none}.view.on{display:block}
+.hero{margin:18px auto 0;max-width:1240px;padding:0 max(4vw,14px)}
+.panel{position:relative;background:var(--olive);border-radius:34px;overflow:hidden;color:#eef5ff;padding:clamp(26px,4vw,56px);display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,.9fr);gap:24px;align-items:center}
+.panel .big{color:var(--lime);font-size:clamp(48px,9vw,118px)}
+.panel h2{font-size:clamp(22px,3vw,36px);margin-top:8px;color:#fff}
+.panel p{max-width:46ch;color:#e3eeff}
+.pill{display:inline-flex;align-items:center;gap:8px;background:#eef4fb;color:#12294d;border:0;border-radius:99px;padding:12px 20px;font-weight:800;text-transform:uppercase;font-size:13px;letter-spacing:.02em;min-height:44px;text-decoration:none}
+.pill.ghost{background:transparent;color:inherit;border:1.5px solid currentColor}
+.chip{position:absolute;background:rgba(255,255,255,.16);backdrop-filter:blur(6px);border:1px solid rgba(255,255,255,.35);border-radius:16px;padding:10px 14px;font-size:13px;line-height:1.3;color:#fff}
+.chip b{display:block;font-size:20px;font-family:Archivo,Arial,sans-serif;font-stretch:120%;font-weight:900}
+.canwrap{position:relative;min-height:380px;display:grid;place-items:center}
+.canwrap svg{width:min(100%,260px);height:auto;filter:drop-shadow(0 30px 30px rgba(0,0,0,.25));animation:float 6s ease-in-out infinite}
+@keyframes float{50%{transform:translateY(-10px) rotate(2deg)}}
+.blob{position:absolute;pointer-events:none;opacity:.22}
+@media(max-width:760px){.panel{grid-template-columns:1fr}.canwrap{min-height:320px}}
+</style>
+<main>
+<section class="view" id="v-inicio">
+<div class="hero"><div class="panel">
+<svg class="blob" style="left:-60px;bottom:-80px;width:420px" viewBox="0 0 200 200"><path fill="#a9dcff" d="M43 -58C55 -48 63 -32 68 -14C73 4 74 25 64 39C53 53 31 61 9 67C-13 73 -36 77 -52 66C-68 55 -77 30 -77 7C-78 -16 -70 -38 -55 -49C-40 -61 -20 -62 -1 -61C18 -60 31 -68 43 -58Z" transform="translate(100 100)"/></svg>
+<div style="position:relative">
+<div class="big dsp">Beba M&amp;A</div>
+<h2 class="dsp">Negócios e Governo na veia até a prova</h2>
+<p>Revisão de todas as aulas no vocabulário do professor Fabricio Dantas, o caso Serra Verde a fundo, flashcards, quiz, simulados no formato da prova e jogos. Seu progresso fica salvo neste navegador.</p>
+<div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:18px">
+<a class="pill" href="#revisao">Começar a revisão</a>
+<a class="pill ghost" href="#simulado">Fazer um simulado</a>
+</div>
+</div>
+<div class="canwrap">
+<svg viewBox="0 0 220 420" aria-label="Lata de deal">
+<defs><linearGradient id="cg" x1="0" x2="1"><stop offset="0" stop-color="#c3d3e6"/><stop offset=".35" stop-color="#f1f6fc"/><stop offset=".7" stop-color="#dde8f4"/><stop offset="1" stop-color="#a9bdd6"/></linearGradient>
+<linearGradient id="lg" x1="0" x2="1"><stop offset="0" stop-color="#9aa0a6"/><stop offset=".5" stop-color="#e9ecef"/><stop offset="1" stop-color="#8b9096"/></linearGradient></defs>
+<ellipse cx="110" cy="404" rx="78" ry="10" fill="rgba(0,0,0,.18)"/>
+<rect x="30" y="34" width="160" height="364" rx="22" fill="url(#cg)"/>
+<rect x="36" y="18" width="148" height="26" rx="10" fill="url(#lg)"/>
+<rect x="30" y="384" width="160" height="16" rx="8" fill="url(#lg)"/>
+<text x="110" y="128" text-anchor="middle" font-family="Archivo, Arial, sans-serif" font-weight="900" font-size="58" fill="#10203a" font-stretch="125%">deal</text>
+<text x="146" y="150" text-anchor="middle" font-family="Archivo, Arial, sans-serif" font-weight="700" font-size="14" fill="#10203a">matters</text>
+<text x="110" y="232" text-anchor="middle" font-family="Archivo, Arial, sans-serif" font-weight="900" font-size="44" fill="#10203a">4</text>
+<text x="110" y="256" text-anchor="middle" font-family="Archivo, Arial, sans-serif" font-weight="800" font-size="14" fill="#10203a">QUESTÕES</text>
+<rect x="64" y="266" width="92" height="18" rx="4" fill="#10203a"/><text x="110" y="279" text-anchor="middle" font-family="Archivo, Arial, sans-serif" font-weight="800" font-size="10" fill="#f1f6fc">ZERO CONSULTA</text>
+<text x="56" y="340" font-family="Archivo, Arial, sans-serif" font-weight="800" font-size="11" fill="#10203a">SIGNING</text><text x="56" y="354" font-family="Archivo, Arial, sans-serif" font-weight="800" font-size="11" fill="#10203a">E CLOSING</text>
+<circle cx="160" cy="342" r="14" fill="#10203a"/><text x="160" y="346" text-anchor="middle" font-size="11" font-weight="900" fill="#a9dcff">9,0</text>
+<g fill="#fff" opacity=".55"><circle cx="58" cy="190" r="3"/><circle cx="150" cy="200" r="2.5"/><circle cx="70" cy="300" r="2"/><circle cx="168" cy="250" r="3"/><circle cx="88" cy="168" r="2"/></g>
+</svg>
+<div class="chip" style="top:8%;right:0"><b id="cd">...</b>até a prova</div>
+<div class="chip" style="bottom:14%;left:0"><b>Serra Verde</b>cai com certeza</div>
+<div class="chip" style="bottom:2%;right:4%"><b>Listas</b>a prova sai delas</div>
+</div>
+</div></div>
+
+<style>
+.band{padding-block:clamp(28px,4vw,56px)}
+.sec-t{font-size:clamp(28px,4vw,44px);color:var(--olive2);margin-bottom:6px}
+:root[data-theme=dark] .sec-t{color:var(--lime)}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .sec-t{color:var(--lime)}}
+.lead{color:var(--mute);max-width:70ch;margin:0 0 20px}
+.grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(240px,1fr))}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:24px;padding:20px}
+.card h3{font-size:18px;margin-bottom:6px}
+.stat b{font-family:Archivo,Arial,sans-serif;font-stretch:125%;font-weight:900;font-size:40px;display:block;line-height:1;color:var(--olive2)}
+:root[data-theme=dark] .stat b{color:var(--lime)}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .stat b{color:var(--lime)}}
+.bar{height:10px;border-radius:99px;background:var(--line);overflow:hidden;margin-top:10px}.bar i{display:block;height:100%;background:var(--olive);border-radius:99px;transition:width .4s}
+.day{display:grid;grid-template-columns:110px minmax(0,1fr);gap:14px;padding:14px 0;border-top:1px solid var(--line)}
+.day:first-child{border-top:0}
+.day .when{font-weight:900;font-stretch:120%;text-transform:uppercase;font-size:15px}
+.day .when small{display:block;font-weight:600;font-stretch:100%;text-transform:none;color:var(--mute);font-size:13px}
+.task{display:flex;gap:10px;align-items:flex-start;padding:5px 0;cursor:pointer}
+.task input{width:20px;height:20px;accent-color:var(--olive2);flex:none;margin-top:2px}
+.task.done span{text-decoration:line-through;color:var(--mute)}
+.note{background:var(--lime2);border-radius:18px;padding:14px 16px;font-size:15px}
+:root[data-theme=dark] .note,:root:not([data-theme=light]) .note{color:var(--ink)}
+@media(max-width:600px){.day{grid-template-columns:1fr;gap:4px}}
+</style>
+<div class="wrap band">
+<h2 class="sec-t dsp">Seu painel</h2>
+<p class="lead">O que você já fez aqui. Os números sobem conforme você usa flashcards, quiz e simulados.</p>
+<div class="grid" id="stats"></div>
+</div>
+<div class="wrap band" style="padding-top:0">
+<div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr))">
+<div class="card">
+<h2 class="sec-t dsp" style="font-size:28px">Plano da semana</h2>
+<p class="lead" style="margin-bottom:6px">Prova na sexta, 11/12 (turma Barra, 10h). Marque o que for concluindo.</p>
+<div id="plan"></div>
+</div>
+<div class="card">
+<h2 class="sec-t dsp" style="font-size:28px">Como é a prova</h2>
+<div id="provainfo"></div>
+</div>
+</div>
+</div>
+</section>
+
+<style>
+.side{display:grid;grid-template-columns:260px minmax(0,1fr);gap:22px;align-items:start}
+.toc{position:sticky;top:84px;display:flex;flex-direction:column;gap:6px}
+.toc button{text-align:left;border:1px solid var(--line);background:var(--paper);border-radius:16px;padding:10px 14px;font-weight:700;min-height:44px}
+.toc button.on{background:var(--olive2);color:#eaf3ff;border-color:var(--olive2)}
+.toc button small{display:block;font-weight:500;opacity:.8;font-size:12.5px}
+.mod h2{font-size:clamp(28px,4vw,42px);color:var(--olive2)}
+:root[data-theme=dark] .mod h2{color:var(--lime)}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .mod h2{color:var(--lime)}}
+.mod .sub{color:var(--mute);margin:4px 0 18px}
+.blk{background:var(--paper);border:1px solid var(--line);border-radius:24px;padding:20px 22px;margin-bottom:14px}
+.blk h3{font-size:20px;margin-bottom:8px}
+.blk p,.blk li{max-width:78ch}
+.blk ul,.blk ol{padding-left:20px;margin:8px 0}
+.blk li{margin:4px 0}
+.quote{border-left:4px solid var(--lime);background:var(--lime2);padding:10px 14px;border-radius:0 14px 14px 0;font-weight:600;margin:10px 0}
+:root[data-theme=dark] .quote{color:var(--ink)}
+.tag{display:inline-block;font-size:12px;font-weight:800;padding:3px 9px;border-radius:99px;background:var(--olive2);color:#eaf3ff;margin-right:6px;vertical-align:middle}
+.tag.warn{background:#c9772e}
+.t2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:10px;margin:10px 0}
+.t2>div{background:var(--bg);border-radius:16px;padding:12px 14px;border:1px solid var(--line)}
+.t2 b{display:block}
+table{width:100%;border-collapse:collapse;font-size:15px;margin:8px 0}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:13px;color:var(--mute)}
+.scroll{overflow-x:auto}
+@media(max-width:860px){.side{grid-template-columns:1fr}.toc{position:static;flex-direction:row;overflow-x:auto}.toc button{flex:none}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;font-weight:700;color:var(--mute)}.stack td:empty{display:none}}
+</style>
+<section class="view" id="v-revisao"><div class="wrap band">
+<h2 class="sec-t dsp">Revisão aula a aula</h2>
+<p class="lead">Conteúdo tirado dos slides, que são a apostila do curso. Os termos em negrito são os que o professor usa: escreva com eles na prova.</p>
+<div class="side"><div class="toc" id="toc"></div><div class="mod" id="mod"></div></div>
+</div></section>
+
+<section class="view" id="v-serra"><div class="wrap band" id="serra"></div></section>
+
+<style>
+.tools{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px;align-items:center}
+.sel{border:1px solid var(--line);background:var(--paper);border-radius:99px;padding:10px 14px;min-height:44px;font-weight:700}
+.btn{border:0;background:var(--olive2);color:#eaf3ff;border-radius:99px;padding:11px 18px;font-weight:800;min-height:44px}
+.btn.alt{background:var(--paper);color:var(--ink);border:1px solid var(--line)}
+.btn.ok{background:var(--ok);color:#fff}.btn.bad{background:var(--bad);color:#fff}
+.fc{perspective:1400px;max-width:760px;margin:0 auto}
+.fc-in{position:relative;min-height:320px;transition:transform .5s;transform-style:preserve-3d;cursor:pointer}
+.fc.flip .fc-in{transform:rotateY(180deg)}
+.face{position:absolute;inset:0;backface-visibility:hidden;border-radius:30px;padding:30px;display:flex;flex-direction:column;justify-content:center;gap:10px}
+.front{background:var(--olive);color:#fff}
+.front .q{font-size:clamp(22px,3vw,30px);font-weight:800;line-height:1.2;text-wrap:balance}
+.back{background:var(--paper);border:2px solid var(--olive);transform:rotateY(180deg);overflow:auto}
+.face .k{font-size:12px;font-weight:800;text-transform:uppercase;opacity:.8}
+.fcnav{display:flex;justify-content:center;gap:10px;margin-top:16px;flex-wrap:wrap}
+</style>
+<section class="view" id="v-flash"><div class="wrap band">
+<h2 class="sec-t dsp">Flashcards</h2>
+<p class="lead">Toque no cartão para virar. Marque se sabia ou não: os que você erra voltam mais vezes.</p>
+<div class="tools"><select class="sel" id="fcf"></select><label class="sel" style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="fcd"> só os que errei</label><span id="fcc" style="color:var(--mute);font-weight:700"></span></div>
+<div class="fc" id="fc"><div class="fc-in"><div class="face front"><span class="k" id="fck"></span><div class="q" id="fcq"></div><span style="opacity:.75;font-size:13px">toque para ver a resposta</span></div><div class="face back"><span class="k" style="color:var(--mute)">resposta</span><div id="fcr"></div></div></div></div>
+<div class="fcnav"><button class="btn alt" id="fcp">Anterior</button><button class="btn bad" id="fcn">Não sabia</button><button class="btn ok" id="fcy">Sabia</button><button class="btn alt" id="fcs">Embaralhar</button></div>
+</div></section>
+
+<style>
+.qbox{max-width:820px}
+.qq{font-size:clamp(19px,2.4vw,24px);font-weight:800;line-height:1.3;margin:6px 0 16px}
+.opt{display:block;width:100%;text-align:left;background:var(--paper);border:1.5px solid var(--line);border-radius:18px;padding:14px 16px;margin:8px 0;min-height:52px;font-size:16px}
+.opt:hover{border-color:var(--olive)}
+.opt.r{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 14%,var(--paper))}
+.opt.w{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 12%,var(--paper))}
+.expl{margin-top:10px}
+.prog{display:flex;justify-content:space-between;font-weight:700;color:var(--mute);font-size:14px}
+</style>
+<section class="view" id="v-quiz"><div class="wrap band">
+<h2 class="sec-t dsp">Quiz</h2>
+<p class="lead">Questões objetivas com explicação. O modo prova sorteia 20 de todas as aulas.</p>
+<div class="tools"><select class="sel" id="qf"></select><button class="btn" id="qstart">Começar</button></div>
+<div class="qbox" id="qbox"></div>
+</div></section>
+
+<style>
+.sim textarea{width:100%;min-height:300px;border:1.5px solid var(--line);background:var(--paper);border-radius:18px;padding:16px;font-size:16px;line-height:1.6;resize:vertical}
+.ctx{background:var(--paper);border:1px solid var(--line);border-radius:20px;padding:18px 20px;margin:12px 0;font-size:15.5px}
+.ctx .src{font-size:13px;color:var(--mute);margin-top:8px}
+.timer{font-family:Archivo,Arial,sans-serif;font-stretch:125%;font-weight:900;font-size:30px;color:var(--olive2)}
+.kw{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+.kw span{border-radius:99px;padding:5px 11px;font-size:13.5px;font-weight:700;border:1.5px solid var(--line)}
+.kw .y{border-color:var(--ok);color:var(--ok)}.kw .n{border-color:var(--bad);color:var(--bad)}
+.lines{counter-reset:l}
+</style>
+<section class="view" id="v-simulado"><div class="wrap band sim" id="sim"></div></section>
+
+<style>
+.games{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:14px}
+.gcard{background:var(--olive);color:#fff;border-radius:26px;padding:22px;border:0;text-align:left;min-height:170px;display:flex;flex-direction:column;justify-content:space-between}
+.gcard:nth-child(3n+2){background:var(--olive2)}
+.gcard:nth-child(3n){background:#2b5e9e}
+.gcard b{font-family:Archivo,Arial,sans-serif;font-stretch:120%;font-weight:900;font-size:22px;text-transform:uppercase;line-height:1.05}
+.stage{background:var(--paper);border:1px solid var(--line);border-radius:28px;padding:clamp(18px,3vw,30px);margin-top:16px}
+.sortcard{font-size:clamp(19px,2.5vw,26px);font-weight:800;text-align:center;padding:26px 18px;border-radius:22px;background:var(--lime2);min-height:130px;display:grid;place-items:center;text-wrap:balance}
+:root[data-theme=dark] .sortcard{color:var(--ink)}
+.cats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-top:14px}
+.cats button{min-height:64px;border-radius:18px;border:2px solid var(--olive);background:var(--paper);font-weight:800;font-size:16px}
+.hud{display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;font-weight:800;margin-bottom:12px}
+.mem{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.mem button{min-height:110px;border-radius:18px;border:0;background:var(--olive);color:transparent;font-weight:700;font-size:14px;padding:10px;transition:background .2s}
+.mem button.op{background:var(--lime2);color:var(--ink)}
+.mem button.mt{background:color-mix(in srgb,var(--ok) 30%,var(--paper));color:var(--ink)}
+.seq button{display:block;width:100%;text-align:left;margin:6px 0;border-radius:14px;border:1.5px solid var(--line);background:var(--bg);padding:12px 14px;min-height:48px;font-weight:600}
+.seq button.pk{background:var(--olive2);color:#eaf3ff;border-color:var(--olive2)}
+.range{display:grid;gap:6px;margin:10px 0}
+.range input{width:100%;accent-color:var(--olive2)}
+.res{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-top:14px}
+.res>div{background:var(--bg);border-radius:18px;padding:14px}
+.res b{font-family:Archivo,Arial,sans-serif;font-stretch:125%;font-weight:900;font-size:32px;display:block}
+.hbar{height:16px;background:var(--line);border-radius:99px;overflow:hidden;margin-top:6px}.hbar i{display:block;height:100%}
+</style>
+<section class="view" id="v-jogos"><div class="wrap band">
+<h2 class="sec-t dsp">Jogos</h2>
+<p class="lead">Para fixar classificações que a prova cobra: termo ou condição, put ou call, quem paga cada multa, que operação societária é essa.</p>
+<div class="games" id="games"></div>
+<div id="stage"></div>
+</div></section>
+
+<section class="view" id="v-erros"><div class="wrap band" id="erros"></div></section>
+
+<section class="view" id="v-glossario"><div class="wrap band">
+<h2 class="sec-t dsp">Glossário</h2>
+<p class="lead">Os termos do curso, com a definição na linguagem dos slides.</p>
+<div class="tools"><input class="sel" id="gq" placeholder="Buscar termo" style="flex:1;min-width:200px;border-radius:99px"></div>
+<div class="grid" id="gl"></div>
+</div></section>
+</main>
+
+<style>
+footer{border-top:1px solid var(--line);padding:26px 0 40px;color:var(--mute);font-size:14px}
+</style>
+<footer><div class="wrap">Feito para estudar Negócios e Governo (M&amp;A), Prof. Fabricio Dantas, FGV EBAPE 2026. Conteúdo das aulas tirado dos slides; caso Serra Verde atualizado com notícias até 05/12/2026.</div></footer>
+
+<script src="data1.js"></script>
+<script src="data2.js"></script>
+<script src="data3.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
