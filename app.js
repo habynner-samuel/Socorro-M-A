@@ -151,14 +151,16 @@ addEventListener('keydown',e=>{if(!$('#v-revisao').classList.contains('on')||rMo
  if(e.key==='ArrowRight')rGo(1);else if(e.key==='ArrowLeft'&&rIdx>0)rGo(-1)});
 
 /* SERRA */
+const SV_ICO={'Valor':'banknote','Consideração':'hand-coins','Vendedores após o deal':'chart-pie','Vendedores':'users','Target':'target','Ativo':'map-pin','Produz':'sparkles','Produto vendido':'package','Meta Fase I':'gauge','Offtake':'handshake','Pisos':'shield-check','DFC':'landmark','SPV US SIIE':'layers','Commerce na USAR':'building-2','Capex já investido':'factory','China (números da aula)':'globe'};
+const SV_PH=['field','mine','port','money','sign','hand','court','magnifier','stamp','padlock','gavel2','vault','sign2','congress','port','gavel'];
 function renderSerra(){const s=SERRA;
  $('#serra').innerHTML=`<h2 class="sec-t dsp">Caso Serra Verde</h2><p class="lead">${s.lead}</p>
  <div class="panel svp">
  <div><div class="dsp" style="font-size:clamp(34px,5vw,60px);color:var(--lime)">US$ 2,8 bi</div><p style="margin:6px 0 0">USA Rare Earth adquire 100% do Serra Verde Group, dona da Mina Pela Ema, em Minaçu (GO). Anúncio em 20/04/2026, closing em 03/09/2026.</p>
  <p style="margin-top:10px"><b>Um deal privado que depende do governo</b>: dos EUA, que financiam e garantem o preço, e do Brasil, que regula o subsolo.</p></div>
  <div class="svs">${[['Tb','US$ 2.050/kg'],['Dy','US$ 575/kg'],['NdPr','US$ 110/kg'],['Offtake','15 anos']].map(x=>`<div><span>${x[0]}</span><b class="dsp">${x[1].replace('/kg','<small>/kg</small>')}</b></div>`).join('')}</div></div>
- <div class="blk"><h3>Números-chave</h3><div class="scroll"><table class="stack"><thead><tr><th>Item</th><th>Valor</th></tr></thead><tbody>${s.facts.map(f=>`<tr><td><b>${f[0]}</b></td><td>${f[1]}</td></tr>`).join('')}</tbody></table></div></div>
- <div class="blk"><h3>Linha do tempo</h3><div class="scroll"><table class="stack"><thead><tr><th>Quando</th><th>O que</th></tr></thead><tbody>${s.timeline.map(f=>`<tr><td style="white-space:nowrap"><b>${f[0]}</b></td><td>${f[1]}</td></tr>`).join('')}</tbody></table></div></div>
+ <div class="blk"><h3>Números-chave</h3><div class="svf">${s.facts.map(f=>`<div><i>${svgI(SV_ICO[f[0]]||'circle-dot')}</i><span>${f[0]}</span><b>${f[1]}</b></div>`).join('')}</div></div>
+ <div class="blk"><h3>Linha do tempo</h3><ol class="svt">${s.timeline.map((f,i)=>`<li><img onerror="this.style.visibility='hidden'" src="${ph(SV_PH[i]||'mine',360)}" alt="" loading="lazy"><div><b>${f[0]}</b><p>${f[1]}</p></div></li>`).join('')}</ol></div>
  <div class="blk"><h3>Os cinco atores da questão da prova</h3><p>O enunciado da lista 5 pede os <b>interesses</b> e os <b>instrumentos</b> de cada um. Use esta tabela como roteiro.</p><div class="scroll"><table class="stack"><thead><tr><th>Ator</th><th>Interesse</th><th>Instrumentos</th><th>Leitura para o investidor</th></tr></thead><tbody>${s.actors.map(a=>`<tr><td><b>${a[0]}</b></td><td>${a[1]}</td><td>${a[2]}</td><td>${a[3]}</td></tr>`).join('')}</tbody></table></div>
  <p style="margin-top:8px"><b>E a China?</b> Não está entre os cinco, mas pesa: concentra o processamento, controla a exportação de Dy e Tb e pôs a USAR na sua lista de controle de exportação em 22/06/2026. A Serra Verde é o hedge físico da USAR.</p></div>
  <div class="blk"><h3>Por que a operação escapou do crivo brasileiro</h3><ul>
