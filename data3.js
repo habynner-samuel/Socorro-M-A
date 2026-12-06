@@ -406,11 +406,11 @@ window.GLOSS = [
 
 window.PLAN = [
 ['Sáb 05','hoje à noite',['Fazer o quiz no modo prova para diagnóstico','Reler seus erros da lista 1']],
-['Dom 06','Aulas 1 e 2',['Revisão Aula 1 (atores, PE, LBO, EA, Prisma)','Revisão Aula 2 (teles, cláusulas, BNDES, put e call)','Flashcards das Aulas 1 e 2','Jogos: termo ou condição, put ou call, break-up fee']],
+['Dom 06','Aulas 1 e 2',['Revisão em cards: Aula 1 (atores, PE, LBO, EA, Prisma)','Revisão Aula 2 (teles, cláusulas, BNDES, put e call)','Flashcards das Aulas 1 e 2','Jogos: termo ou condição, put ou call, break-up fee']],
 ['Seg 07','Aulas 3 e 4',['Revisão Aula 3 (estruturas, share × asset, controle)','Revisão Aula 4 (ondas, agency, earn-out)','Jogo: classificador de operações','Simulado: Sabesp e EMAE']],
 ['Ter 08','Aula 5',['Revisão Aula 5 (earn-out, contingências, pre-deal, drop down, NDA)','Flashcards da Aula 5','Simulado: Krafton']],
 ['Qua 09','Aulas 6 e 7',['Revisão Aulas 6 e 7 (fases, closing, reps, cláusulas 3 a 9)','Jogo: as 19 fases em ordem','Simulados: Tiffany e Insmed']],
-['Qui 10','Serra Verde e atualidades',['Estudar a página Serra Verde inteira','Simulado Serra Verde cronometrado','Ler as notícias da semana (Valor, Brazil Journal, NeoFeed)','Simulado: Farm ou Heringer']],
+['Qui 10','Serra Verde e atualidades',['Estudar a página Serra Verde inteira','Fazer a prova de 2025 inteira em 3 horas, sem consulta','Simulado Serra Verde cronometrado','Ler as notícias da semana (Valor, Brazil Journal, NeoFeed)','Simulado: Farm ou Heringer']],
 ['Sex 11','dia da prova',['Flashcards só dos que você errou','Reler as frases-chave do professor']]
 ];
 

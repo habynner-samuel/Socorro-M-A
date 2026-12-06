@@ -25,7 +25,8 @@ function renderHome(){
  const qIds=Object.keys(S.qa),qOk=qIds.filter(k=>S.qa[k]).length;
  const sDone=Object.values(S.sims).filter(x=>x&&x.done).length;
  const tTot=PLAN.reduce((n,d)=>n+d[2].length,0),tDone=Object.values(S.tasks).filter(Boolean).length;
- const st=[['Flashcards dominados',fKn,fTot],['Questões acertadas',qOk,QUIZ.length],['Simulados corrigidos',sDone,SIMS.length],['Tarefas do plano',tDone,tTot]];
+ const cTot=CARDS.length,cDone=Object.keys(S.cards).length;
+ const st=[['Cards de revisão vistos',cDone,cTot],['Flashcards dominados',fKn,fTot],['Questões acertadas',qOk,QUIZ.length],['Simulados corrigidos',sDone,SIMS.length],['Tarefas do plano',tDone,tTot]];
  $('#stats').innerHTML=st.map(s=>`<div class="card stat"><b>${s[1]}<span style="font-size:18px;color:var(--mute)">/${s[2]}</span></b>${s[0]}<div class="bar"><i style="width:${Math.round(100*s[1]/Math.max(1,s[2]))}%"></i></div></div>`).join('');
  $('#plan').innerHTML=PLAN.map((d,i)=>`<div class="day"><div class="when">${d[0]}<small>${d[1]}</small></div><div>${d[2].map((t,j)=>{const k=i+'-'+j;return `<label class="task ${S.tasks[k]?'done':''}"><input type="checkbox" data-k="${k}" ${S.tasks[k]?'checked':''}><span>${t}</span></label>`}).join('')}</div></div>`).join('');
  $('#provainfo').innerHTML=PROVA;
@@ -33,13 +34,43 @@ function renderHome(){
 $('#plan').addEventListener('change',e=>{const k=e.target.dataset.k;if(!k)return;S.tasks[k]=e.target.checked;save();renderHome()});
 
 /* REVISÃO */
-let curMod=0;
-function renderToc(){$('#toc').innerHTML=MODS.map((m,i)=>`<button data-i="${i}" class="${i===curMod?'on':''}">${m.t}<small>${m.s}</small></button>`).join('')}
-function renderMod(){const m=MODS[curMod];
- $('#mod').innerHTML=`<h2 class="dsp">${m.title}</h2><p class="sub">${m.warn?'<span class="tag warn">sem slides no projeto</span>':''}${m.sub}</p>`+m.blocks.map(b=>`<div class="blk"><h3>${b.h}</h3>${b.html}</div>`).join('')+
- `<div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:space-between">${curMod>0?`<button class="btn alt" data-go="${curMod-1}">${MODS[curMod-1].t}</button>`:'<span></span>'}${curMod<MODS.length-1?`<button class="btn" data-go="${curMod+1}">${MODS[curMod+1].t}</button>`:'<a class="btn" href="#serra" style="text-decoration:none">Serra Verde</a>'}</div>`}
-$('#toc').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;curMod=+b.dataset.i;renderToc();renderMod();$('#mod').scrollIntoView({behavior:'smooth'})});
-$('#mod').addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(!b)return;curMod=+b.dataset.go;renderToc();renderMod();$('#v-revisao').scrollIntoView()});
+S.cards=S.cards||{};
+let rMode='aula',rSel='a1',rIdx=0,curMod=0;
+const AORD=['a1','a2','a3','a4','a5','a6','a7','sv'];
+function rList(){return CARDS.map((c,i)=>i).filter(i=>rMode==='aula'?CARDS[i].a===rSel:CARDS[i].tm===rSel)}
+function renderChips(){
+ if(rMode==='corrido'){$('#rchips').innerHTML=MODS.map((m,i)=>`<button data-mod="${i}" class="${i===curMod?'on':''}">${m.t}<small>${m.s}</small></button>`).join('');return}
+ const keys=rMode==='aula'?AORD:Object.keys(TEMAS);
+ $('#rchips').innerHTML=keys.map(k=>{const ids=CARDS.map((c,i)=>i).filter(i=>rMode==='aula'?CARDS[i].a===k:CARDS[i].tm===k);const d=ids.filter(i=>S.cards[i]).length;
+  return `<button data-k="${k}" class="${k===rSel?'on':''}">${rMode==='aula'?LABEL[k]:TEMAS[k]}<small>${d}/${ids.length}</small></button>`}).join('')}
+function renderRev(){renderChips();
+ if(rMode==='corrido'){const m=MODS[curMod];
+  $('#rmain').innerHTML=`<div class="mod"><h2 class="dsp">${m.title}</h2><p class="sub">${m.warn?'<span class="tag warn">sem slides no projeto</span>':''}${m.sub}</p>`+m.blocks.map(b=>`<div class="blk"><h3>${b.h}</h3>${b.html}</div>`).join('')+`</div>`;return}
+ const L=rList();if(rIdx>=L.length)rIdx=0;const i=L[rIdx],c=CARDS[i];
+ if(!S.cards[i]){S.cards[i]=1;save()}
+ const warn=(c.a==='a4'||c.a==='a7')?' · slides não estão no projeto':'';
+ $('#rmain').innerHTML=`<div class="rgrid"><div class="clist">${L.map((j,n)=>`<button data-n="${n}" class="${n===rIdx?'on':''} ${S.cards[j]===2?'ok':S.cards[j]?'seen':''}">${CARDS[j].t}</button>`).join('')}</div>
+ <article class="slide"><div class="pbar"><i style="width:${100*(rIdx+1)/L.length}%"></i></div>
+ <div class="shead"><span>${LABEL[c.a]} · ${TEMAS[c.tm]}${warn}</span><span>${rIdx+1} de ${L.length}</span></div>
+ <div class="sbody"><h3 class="stitle dsp">${c.t}</h3><div class="sfrase">${c.f}</div><div class="vis">${c.b}</div>
+ <div class="duo">${c.ex?`<div class="ex"><small>Exemplo da aula</small>${c.ex}</div>`:''}${c.p?`<div class="pv"><small>Na prova</small>${c.p}</div>`:''}</div>
+ ${c.q?`<div class="chk"><p>Teste rápido: ${c.q[0]}</p>${c.q[1].map((o,k)=>`<button class="opt" data-a="${k}">${o}</button>`).join('')}<div id="chkfb"></div></div>`:''}</div>
+ <div class="snav"><button class="btn alt" id="rprev" ${rIdx===0?'disabled':''}>← Anterior</button><span>${L.filter(j=>S.cards[j]).length} de ${L.length} vistos</span><button class="btn" id="rnext">${rIdx<L.length-1?'Próximo →':'Próxima parte →'}</button></div></article></div>`}
+function rGo(d){const L=rList();rIdx+=d;
+ if(rIdx>=L.length){const keys=rMode==='aula'?AORD:Object.keys(TEMAS);const k=keys.indexOf(rSel);rSel=keys[(k+1)%keys.length];rIdx=0}
+ if(rIdx<0)rIdx=0;renderRev();$('#rmain').scrollIntoView({block:'start'})}
+$('#rtabs').addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(!b)return;rMode=b.dataset.m;rIdx=0;rSel=rMode==='tema'?'clausulas':'a1';
+ document.querySelectorAll('#rtabs button').forEach(x=>x.classList.toggle('on',x===b));renderRev()});
+$('#rchips').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.mod!=null)curMod=+b.dataset.mod;else{rSel=b.dataset.k;rIdx=0}renderRev()});
+$('#rmain').addEventListener('click',e=>{
+ if(e.target.id==='rnext')return rGo(1);if(e.target.id==='rprev')return rGo(-1);
+ const n=e.target.closest('[data-n]');if(n){rIdx=+n.dataset.n;renderRev();return}
+ const o=e.target.closest('[data-a]');if(o&&!o.disabled){const L=rList(),i=L[rIdx],c=CARDS[i],ok=+o.dataset.a===c.q[2];
+  document.querySelectorAll('#rmain .chk .opt').forEach(x=>{x.disabled=true;if(+x.dataset.a===c.q[2])x.classList.add('r')});if(!ok)o.classList.add('w');
+  if(ok){S.cards[i]=2;save();const li=document.querySelector(`.clist [data-n="${rIdx}"]`);if(li){li.classList.remove('seen');li.classList.add('ok')}}
+  $('#chkfb').innerHTML=`<p class="note" style="margin-top:8px">${ok?'Isso. Pode passar para o próximo.':'Releia a frase em destaque e o esquema acima.'}</p>`}});
+addEventListener('keydown',e=>{if(!$('#v-revisao').classList.contains('on')||rMode==='corrido'||e.target.matches('input,textarea,select'))return;
+ if(e.key==='ArrowRight')rGo(1);else if(e.key==='ArrowLeft'&&rIdx>0)rGo(-1)});
 
 /* SERRA */
 function renderSerra(){const s=SERRA;
@@ -134,7 +165,7 @@ $('#sim').addEventListener('click',e=>{const c=e.target.closest('[data-s]');if(c
  if(id==='sgo'){clearInterval(simT);simLeft=+$('#smin').value*60;tick();simLeft++;simT=setInterval(tick,1000);e.target.textContent='Reiniciar'}
  if(id==='scheck'){const s=SIMS[simCur],txt=$('#stxt').value;
   const hits=s.keys.map(k=>{let ok=false;try{ok=new RegExp(k[1],'i').test(txt)}catch(er){}return [k[0],ok]});
-  const n=hits.filter(h=>h[1]).length;const model=s.model==='serra'?SERRA.model:`<p>${esc(s.model)}</p>`;
+  const n=hits.filter(h=>h[1]).length;const model=s.model==='serra'?SERRA.model:s.model.trim().startsWith('<')?s.model:`<p>${esc(s.model)}</p>`;
   $('#sres').innerHTML=`<div class="blk" style="margin-top:14px"><h3>Palavras-chave: ${n} de ${hits.length}</h3><p style="color:var(--mute);margin:0">O corretor procura os conceitos que o professor espera ver. Não substitui a leitura da resposta-modelo.</p><div class="kw">${hits.map(h=>`<span class="${h[1]?'y':'n'}">${h[1]?'✓':'✕'} ${h[0]}</span>`).join('')}</div></div>
   <div class="blk"><h3>Resposta-modelo</h3>${model}</div>
   <div class="blk"><h3>Sua nota de 0 a 10, comparando com o modelo</h3><div class="tools">${[4,6,7,8,9,10].map(v=>`<button class="btn alt" data-sc="${v}">${v}</button>`).join('')}</div></div>`;
@@ -215,14 +246,14 @@ function renderErros(){const wq=Object.keys(S.qa).filter(k=>S.qa[k]===false).map
  <div class="blk"><h3>Anotações da turma: o que corrigir</h3><p style="color:var(--mute);margin-top:0">Conferi as anotações contra os slides. A maior parte está certa; estes pontos não estão.</p><div class="scroll"><table class="stack"><thead><tr><th>Nas anotações</th><th>O certo</th></tr></thead><tbody>${ERROS.notes.map(f=>`<tr><td>${f[0]}</td><td>${f[1]}</td></tr>`).join('')}</tbody></table></div></div>
  ${wq.length?`<div class="blk"><h3>Questões que você errou</h3>${wq.map(i=>`<p><b>${esc(QUIZ[i][1])}</b><br>${esc(QUIZ[i][2][QUIZ[i][3]])}</p>`).join('')}</div>`:''}
  <button class="btn alt" id="reset">Apagar meu progresso</button><span id="rsmsg" style="margin-left:10px;color:var(--mute)"></span>`;
- $('#reset').onclick=e=>{if(e.target.dataset.c){S={tasks:{},fk:{},fw:{},qa:{},sims:{},games:{}};save();renderErros();return}e.target.dataset.c=1;e.target.textContent='Toque de novo para confirmar'}}
+ $('#reset').onclick=e=>{if(e.target.dataset.c){S={tasks:{},fk:{},fw:{},qa:{},sims:{},games:{},cards:{}};save();renderErros();return}e.target.dataset.c=1;e.target.textContent='Toque de novo para confirmar'}}
 
 /* GLOSSÁRIO */
 function renderGloss(){const q=$('#gq').value.trim().toLowerCase();
  $('#gl').innerHTML=GLOSS.filter(g=>!q||(g[0]+' '+g[1]).toLowerCase().includes(q)).map(g=>`<div class="card"><h3>${esc(g[0])}</h3><p style="margin:0">${esc(g[1])}</p></div>`).join('')||'<p>Nada encontrado.</p>'}
 $('#gq').addEventListener('input',renderGloss);
 
-renderToc();renderMod();renderSerra();buildFlash();renderSimList();renderGloss();
+renderRev();renderSerra();buildFlash();renderSimList();renderGloss();
 $('#qbox').innerHTML='<p class="note">Escolha o filtro e toque em Começar.</p>';
 countdown();setInterval(countdown,60000);route();
 }
