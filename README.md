@@ -2,7 +2,7 @@
 
 Site de estudos para a prova de Negócios e Governo (M&A), Prof. Fabricio Dantas, FGV EBAPE 2026.
 
-Revisão das Aulas 1 a 7, caso Serra Verde, flashcards, quiz, simulados no formato da prova e jogos.
+Revisão das Aulas 1 a 7 (Aula 4 a partir dos slides de 2026), caso Serra Verde, flashcards, quiz, simulados no formato da prova e jogos.
 
 Para abrir, basta abrir o `index.html` no navegador. O progresso fica salvo no próprio navegador.
 

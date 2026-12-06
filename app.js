@@ -26,7 +26,7 @@ function countdown(){const t=examAt()-new Date();const el=$('#cd');if(!el)return
  if(t<=0){el.textContent=t>-6*36e5?'é hoje':'já foi';return}const d=Math.floor(t/864e5),h=Math.floor(t%864e5/36e5);el.textContent=d+'d '+h+'h'}
 function planTasks(min,tight){const n=a=>CARDS.filter(c=>c.a===a).length,T=[],add=(id,t,m,p,go)=>T.push({id,t,m,p,go});
  add('diag','Quiz no modo prova, para saber onde você está',20,2,'quiz');
- [['a1','Aula 1 · Quem faz M&A','partes'],['a2','Aula 2 · O Estado no deal','civil'],['a3','Aula 3 · Estruturas societárias','estrutura'],['a4','Aula 4 · Ondas e agency cost',null],
+ [['a1','Aula 1 · Quem faz M&A','partes'],['a2','Aula 2 · O Estado no deal','civil'],['a3','Aula 3 · Estruturas societárias','estrutura'],['a4','Aula 4 · Ondas, agency cost e earn-out',null],
   ['a5','Aula 5 · Earn-out e preço','preco'],['a6','Aula 6 · O contrato','processo'],['a7','Aula 7 · Cláusulas e valuation','contrato']].forEach(([a,t,d])=>{
   add('rev-'+a,`Revisão da ${t} (${n(a)} cards)`,Math.max(tight?10:15,n(a)*(tight?2:3)),1,'rev:'+a);
   if(d)add('fc-'+d,'Flashcards: '+FDECKS[d][0],15,2,'flash:'+d);
@@ -95,7 +95,7 @@ function renderHome(){
 S.cards=S.cards||{};
 let rMode='aula',rSel=null,rIdx=0,curMod=0,rDone=false;
 const AORD=['a1','a2','a3','a4','a5','a6','a7','sv'];
-const idsOf=(mode,k)=>CARDS.map((c,i)=>i).filter(i=>mode==='aula'?CARDS[i].a===k:CARDS[i].tm===k);
+const idsOf=(mode,k)=>{const L=CARDS.map((c,i)=>i).filter(i=>mode==='aula'?CARDS[i].a===k:CARDS[i].tm===k);return mode==='aula'?L.sort((x,y)=>(CARDS[x].o||0)-(CARDS[y].o||0)):L};
 function rList(){return idsOf(rMode,rSel)}
 const coverOf=(mode,k)=>mode==='aula'?AULA_COVER[k]:[TEMA_COVER[k],TEMAS[k],idsOf('tema',k).length+' cards de todas as aulas'];
 function renderMap(){
@@ -127,7 +127,7 @@ function renderRev(){
   ${c.q?`<div class="chk"><p><span class="qtag">Teste</span>${c.q[0]}</p><div class="qopts">${c.q[1].map((o,k)=>`<button class="opt" data-a="${k}">${o}</button>`).join('')}</div><div id="chkfb"></div></div>`:''}
   ${c.ex?`<details class="more"><summary>Exemplo da aula</summary><div>${c.ex}</div></details>`:''}
   ${c.p?`<details class="more pv"><summary>Como cai na prova</summary><div>${c.p}</div></details>`:''}
-  ${c.a==='a4'?'<p class="tiny">Slides desta aula não estão no projeto: montado com o rewind da Aula 5 e a lista 4.</p>':''}</div>
+</div>
   <nav class="rnav"><button class="arrow" id="rprev" ${rIdx===0?'disabled':''} aria-label="Anterior">←</button><span>${L.filter(j=>S.cards[j]).length} de ${L.length} vistos</span><button class="arrow fwd" id="rnext" aria-label="Próximo">→</button></nav>
  </article>`;enhanceVis($('#rmain .vis'))}
 function rGo(d){const L=rList();rIdx+=d;if(rIdx>=L.length){rDone=true;rIdx=L.length-1}if(rIdx<0)rIdx=0;renderRev();$('#rmain').scrollIntoView({block:'start'})}
