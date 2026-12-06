@@ -153,10 +153,10 @@ addEventListener('keydown',e=>{if(!$('#v-revisao').classList.contains('on')||rMo
 /* SERRA */
 function renderSerra(){const s=SERRA;
  $('#serra').innerHTML=`<h2 class="sec-t dsp">Caso Serra Verde</h2><p class="lead">${s.lead}</p>
- <div class="panel" style="grid-template-columns:minmax(0,1fr) minmax(0,1fr);margin-bottom:18px">
+ <div class="panel svp">
  <div><div class="dsp" style="font-size:clamp(34px,5vw,60px);color:var(--lime)">US$ 2,8 bi</div><p style="margin:6px 0 0">USA Rare Earth adquire 100% do Serra Verde Group, dona da Mina Pela Ema, em Minaçu (GO). Anúncio em 20/04/2026, closing em 03/09/2026.</p>
  <p style="margin-top:10px"><b>Um deal privado que depende do governo</b>: dos EUA, que financiam e garantem o preço, e do Brasil, que regula o subsolo.</p></div>
- <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px">${[['Tb','US$ 2.050/kg'],['Dy','US$ 575/kg'],['NdPr','US$ 110/kg'],['Offtake','15 anos']].map(x=>`<div style="background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.3);border-radius:18px;padding:14px"><div style="font-size:13px">${x[0]}</div><div class="dsp" style="font-size:22px;color:#fff">${x[1]}</div></div>`).join('')}</div></div>
+ <div class="svs">${[['Tb','US$ 2.050/kg'],['Dy','US$ 575/kg'],['NdPr','US$ 110/kg'],['Offtake','15 anos']].map(x=>`<div><span>${x[0]}</span><b class="dsp">${x[1].replace('/kg','<small>/kg</small>')}</b></div>`).join('')}</div></div>
  <div class="blk"><h3>Números-chave</h3><div class="scroll"><table class="stack"><thead><tr><th>Item</th><th>Valor</th></tr></thead><tbody>${s.facts.map(f=>`<tr><td><b>${f[0]}</b></td><td>${f[1]}</td></tr>`).join('')}</tbody></table></div></div>
  <div class="blk"><h3>Linha do tempo</h3><div class="scroll"><table class="stack"><thead><tr><th>Quando</th><th>O que</th></tr></thead><tbody>${s.timeline.map(f=>`<tr><td style="white-space:nowrap"><b>${f[0]}</b></td><td>${f[1]}</td></tr>`).join('')}</tbody></table></div></div>
  <div class="blk"><h3>Os cinco atores da questão da prova</h3><p>O enunciado da lista 5 pede os <b>interesses</b> e os <b>instrumentos</b> de cada um. Use esta tabela como roteiro.</p><div class="scroll"><table class="stack"><thead><tr><th>Ator</th><th>Interesse</th><th>Instrumentos</th><th>Leitura para o investidor</th></tr></thead><tbody>${s.actors.map(a=>`<tr><td><b>${a[0]}</b></td><td>${a[1]}</td><td>${a[2]}</td><td>${a[3]}</td></tr>`).join('')}</tbody></table></div>
